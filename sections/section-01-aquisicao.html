@@ -3,21 +3,21 @@
     <span class="section-num">01</span>
     <div>
       <h2 class="section-title">Aquisição de Dados em Campo</h2>
-      <p class="section-subtitle">Drones, Sensores e Nuvens de Pontos</p>
+      <p class="section-subtitle">LiDAR Aerotransportado · OpenTopography · Formato LAZ</p>
     </div>
   </div>
 
   <!-- Imagem da seção — substitua o placeholder pelo arquivo real -->
   <figure class="section-fig">
-    <!-- <img src="images/01-aquisicao.jpg" alt="Drone realizando voo de captura LiDAR sobre inselbergue" /> -->
+    <!-- <img src="images/01-aquisicao.jpg" alt="Aeronave realizando varredura LiDAR sobre inselbergue" /> -->
     <div class="section-fig__placeholder">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
         <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
       </svg>
-      <span class="section-fig__placeholder-label">Aquisição · Drone LiDAR em campo</span>
+      <span class="section-fig__placeholder-label">Aquisição · LiDAR Aerotransportado</span>
       <span class="section-fig__placeholder-hint">images/01-aquisicao.jpg</span>
     </div>
-    <figcaption>Vista aérea de drone realizando varredura LiDAR sobre formação rochosa (inselbergue)</figcaption>
+    <figcaption>Esquema de varredura LiDAR aerotransportada — o scanner emite pulsos laser e mede o tempo de retorno para gerar a nuvem de pontos</figcaption>
   </figure>
 
   <p class="prose">
@@ -28,34 +28,34 @@
 
   <div class="tabs">
     <div class="tab-list">
-      <button class="tab-btn active">Papel dos Drones (VANTs)</button>
+      <button class="tab-btn active">Aquisição LiDAR</button>
       <button class="tab-btn">LiDAR vs Fotogrametria</button>
       <button class="tab-btn">Formato Bruto .LAZ</button>
-      <button class="tab-btn">Estratégias de Captura</button>
+      <button class="tab-btn">Origem dos Dados</button>
     </div>
 
     <div class="tab-panel active">
       <div class="card-grid">
         <div class="card fade-in-up">
           <div class="card__icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
           </div>
-          <div class="card__title">Cobertura Orbital</div>
-          <div class="card__body">Trajetórias circulares ao redor do inselbergue garantem sobreposição lateral ≥ 80%, capturando a geometria tridimensional completa das faces rochosas.</div>
+          <div class="card__title">Scanner LiDAR — Pulso a Pulso</div>
+          <div class="card__body">O sensor emite pulsos laser infravermelhos (tipicamente 905 nm ou 1064 nm) e mede o tempo de voo (<strong>Time of Flight — ToF</strong>) de cada retorno. Taxa de repetição de pulsos (PRR) varia de 100 kHz a 2 MHz. Multi-retorno permite que um único pulso registre copa, sub-copa e solo simultaneamente.</div>
         </div>
         <div class="card fade-in-up">
           <div class="card__icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           </div>
-          <div class="card__title">Padrão em Grid</div>
-          <div class="card__body">Voos em faixas paralelas com sobreposição frontal ≥ 75% para garantir que o algoritmo SfM encontre pontos de controle suficientes entre imagens consecutivas.</div>
+          <div class="card__title">Parâmetros de Voo</div>
+          <div class="card__body">A resolução da nuvem é medida em <strong>pontos/m²</strong> (densidade de pulsos), não em GSD. Altitude de voo, velocidade e ângulo de varredura (<em>scan angle</em> ± 15° a ± 30°) determinam a largura do swath e a densidade resultante — tipicamente 10–100 pts/m² para levantamentos topográficos de precisão.</div>
         </div>
         <div class="card fade-in-up">
           <div class="card__icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
           </div>
-          <div class="card__title">Alta Altitude × Alta Resolução</div>
-          <div class="card__body">A altitude de voo determina o GSD (Ground Sampling Distance). Feições de até 5 cm são capturáveis com sensores de 20 MP a 100 m de altitude.</div>
+          <div class="card__title">Posicionamento GNSS/IMU</div>
+          <div class="card__body">A georeferenciação direta integra receptor <strong>GNSS diferencial</strong> (precisão centimétrica) com <strong>IMU</strong> (Inertial Measurement Unit) de alta frequência. O IMU mede a orientação instantânea da aeronave — roll, pitch e yaw — para corrigir a posição de cada pulso emitido, mesmo com turbulência.</div>
         </div>
       </div>
     </div>
@@ -77,7 +77,7 @@
         <div class="compare-panel compare-panel--after">
           <div class="compare-panel__label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-            LiDAR (ALSM)
+            LiDAR (ALS)
           </div>
           <div class="compare-panel__item"><span class="compare-panel__item-key">Tipo</span><span class="compare-panel__item-val">Ativo (laser pulsado)</span></div>
           <div class="compare-panel__item"><span class="compare-panel__item-key">Sensor</span><span class="compare-panel__item-val">Emissor/receptor laser</span></div>
@@ -96,17 +96,20 @@
     </div>
 
     <div class="tab-panel">
-      <p class="prose">O formato <strong>LAS/LAZ</strong> é o padrão aberto da ASPRS para armazenamento de nuvens de pontos. Cada ponto carrega coordenadas XYZ de 64 bits, intensidade do retorno laser, número do retorno, classe (solo, vegetação, edificação) e — quando disponível — atributos RGB de 16 bits por canal.</p>
+      <p class="prose">O formato <strong>LAS/LAZ</strong> é o padrão aberto da ASPRS para armazenamento de nuvens de pontos. Cada ponto carrega coordenadas XYZ, intensidade do retorno laser, número do retorno, classe de superfície e — quando disponível — atributos RGB.</p>
       <div class="code-block" data-label="Estrutura LAZ">
-        <code><span class="kw">LAZ Point Record</span> (compressão lossless sobre LAS)
-├── X, Y, Z         <span class="cm">// float64 — coordenadas métricas UTM</span>
-├── Intensity       <span class="cm">// uint16  — força do retorno laser</span>
-├── Return Number   <span class="cm">// uint8   — multi-retorno (até 15)</span>
-├── Classification  <span class="cm">// uint8   — 0=unclass, 2=solo, 4=veg</span>
+        <code><span class="kw">LAZ Point Record</span> (compressão lossless sobre LAS 1.4)
+├── X, Y, Z         <span class="cm">// int32 × Scale + Offset → metros UTM</span>
+│                   <span class="cm">// ex.: X_real = X_raw × 0.001 + Offset_X</span>
+├── Intensity       <span class="cm">// uint16 — força do retorno laser</span>
+├── Return Number   <span class="cm">// uint8  — até 15 retornos por pulso (LAS 1.4)</span>
+├── Classification  <span class="cm">// uint8  — 0=Nunca classif., 1=Não classif.</span>
+│                   <span class="cm">//          2=Solo, 3=Veg. baixa, 4=Veg. média</span>
+│                   <span class="cm">//          5=Veg. alta, 6=Edificação, 7=Ruído</span>
 ├── RGB (16-bit)    <span class="cm">// uint16 × 3 — opcional, faixa 0–65535</span>
 └── GPS Time        <span class="cm">// float64 — timestamp de aquisição</span>
 
-<span class="cm">// Tamanho típico (inselbergue ~5km²): 48M pontos → 224 MB (LAZ)</span>
+<span class="cm">// Tamanho típico (inselbergue ~5 km²): 48M pontos → 224 MB (LAZ)</span>
 <span class="cm">// Equivalente descomprimido (LAS): ~3.8 GB</span></code>
       </div>
       <div class="metrics-row">
@@ -129,29 +132,29 @@
     </div>
 
     <div class="tab-panel">
-      <p class="prose">O sucesso da reconstrução 3D depende criticamente do planejamento do voo. Dois padrões são combinados para cobertura total:</p>
+      <p class="prose">Os dados deste projeto provêm do repositório público <strong>OpenTopography</strong>, que disponibiliza levantamentos LiDAR aerotransportados realizados por equipes profissionais de geomática — eliminando a necessidade de coleta própria e garantindo dados de alta qualidade já georreferenciados.</p>
       <div class="card-grid fade-in-up">
         <div class="card">
-          <div class="card__title">🔄 Padrão Orbital (Nadir + Oblíquo)</div>
-          <div class="card__body">O drone descreve círculos concêntricos em múltiplas altitudes, com câmera inclinada 45°–70° para capturar as faces laterais do inselbergue, que o voo nadir padrão perderia.</div>
+          <div class="card__title">OpenTopography — Repositório Público</div>
+          <div class="card__body">Plataforma da NSF que hospeda levantamentos LiDAR de cobertura global. Os datasets são fornecidos em formato LAZ, já filtrados e georreferenciados em coordenadas UTM com datum WGS84. O download é direto via interface web ou API REST.</div>
         </div>
         <div class="card">
-          <div class="card__title">⊞ Padrão em Grid (Varredura Nadir)</div>
-          <div class="card__body">Faixas paralelas com sobreposição frontal de 75–85% e lateral de 65–75%. Garante cobertura homogênea do topo e fornece geometria de referência para o alinhamento do SfM.</div>
+          <div class="card__title">Levantamento Aerotransportado Profissional</div>
+          <div class="card__body">A coleta foi realizada por aeronave equipada com scanner LiDAR ALS (Airborne Laser Scanning) e receptor GNSS diferencial. A georeferenciação direta via GNSS/IMU garante precisão posicional centimétrica sem necessidade de GCPs adicionais.</div>
         </div>
         <div class="card">
-          <div class="card__title">📍 GCPs (Ground Control Points)</div>
-          <div class="card__body">Alvos de coordenada GPS conhecida distribuídos em campo. Essenciais para georreferenciamento preciso e eliminação de erros de curvatura em voos longos.</div>
+          <div class="card__title">Nuvem Bruta → Pipeline</div>
+          <div class="card__body">O arquivo LAZ baixado do OpenTopography é a entrada direta do AutoMesh. Nenhum pré-processamento externo é necessário: o pipeline detecta automaticamente o sistema de coordenadas e executa as etapas de filtragem e reconstrução a partir do arquivo bruto.</div>
         </div>
       </div>
     </div>
   </div>
 
   <div class="tech-badges">
-    <span class="tech-badge badge--blue">DJI Phantom / Matrice</span>
-    <span class="tech-badge badge--green">LiDAR ALSM</span>
+    <span class="tech-badge badge--blue">LiDAR ALS</span>
+    <span class="tech-badge badge--green">OpenTopography</span>
     <span class="tech-badge badge--teal">Formato LAS 1.4</span>
-    <span class="tech-badge badge--amber">SfM (Structure-from-Motion)</span>
-    <span class="tech-badge badge--purple">GPS/GNSS RTK</span>
+    <span class="tech-badge badge--amber">GNSS/IMU Diferencial</span>
+    <span class="tech-badge badge--purple">Multi-retorno</span>
   </div>
 </section>
