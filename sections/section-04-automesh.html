@@ -1,0 +1,164 @@
+<section class="content-section" id="automesh" data-section="automesh">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <div>
+      <h2 class="section-title">AutoMesh — Pipeline Automatizado</h2>
+      <p class="section-subtitle">Python · Docker · CloudCompare · PyMeshLab · Instant Meshes</p>
+    </div>
+  </div>
+
+  <!-- Imagem da seção -->
+   <!-- TODO substituir placeholder pelo arquivo -->
+  <figure class="section-fig">
+    <!-- <img src="images/04-automesh.jpg" alt="Terminal mostrando Docker rodando o pipeline AutoMesh" /> -->
+    <div class="section-fig__placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span class="section-fig__placeholder-label">AutoMesh · Pipeline Docker em execução</span>
+      <span class="section-fig__placeholder-hint">images/04-automesh.jpg</span>
+    </div>
+    <figcaption>Terminal exibindo a execução do container Docker AutoMesh com logs estruturados de cada etapa</figcaption>
+  </figure>
+
+  <p class="prose">
+    O AutoMesh encapsula todo o processo de conversão em um <strong>container Docker</strong>,
+    executável com um único comando. O código Python orquestra as ferramentas via CLI,
+    garantindo isolamento de dependências, reprodutibilidade total e logs estruturados em cada etapa.
+  </p>
+
+  <div class="callout callout--success">
+    <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    <div class="callout__body">
+      <strong>Repositório:</strong> <a href="https://github.com/IsequielNascimento/AutoMesh" target="_blank">github.com/IsequielNascimento/AutoMesh</a> — MIT License
+    </div>
+  </div>
+
+  <div class="code-block" data-label="Uso básico">
+    <code><span class="cm"># Clonar e executar</span>
+git clone https://github.com/IsequielNascimento/AutoMesh
+cd AutoMesh
+
+<span class="cm"># Build da imagem Docker</span>
+docker build -t automesh .
+
+<span class="cm"># Executar pipeline completo</span>
+docker run -v $(pwd)/data:/data automesh \
+  --input /data/input.laz \
+  --output /data/output.glb \
+  --depth 10 \
+  --target-vertices <span class="num">350000</span></code>
+  </div>
+
+  <h3 style="margin: 2.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: var(--text-primary);">Etapas Automatizadas — Métricas de Redução</h3>
+
+  <div class="pipeline-steps">
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">01</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">CloudCompare — Limpeza e Estimação de Normais</span>
+          <span class="pipeline-step__tag">SOR + Normal Estimation</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>O módulo <code>auto_cloudcompare.py</code> aciona o CloudCompare via CLI para remoção de outliers estatísticos (<strong>Statistical Outlier Removal — SOR</strong>, 8 vizinhos, 2.0σ) e estimação de normais. É o mesmo algoritmo do processo manual, agora executado sem GUI e integrado ao container Docker.</p>
+            <div class="progress-item">
+              <div class="progress-label"><span>48.886.290 → 12.840.000 pontos</span><span>-73.7%</span></div>
+              <div class="progress-bar"><div class="progress-bar__fill" data-width="73.7%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">02</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">PyMeshLab — Normais e Screened Poisson</span>
+          <span class="pipeline-step__tag">Depth 10</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>Via Python API do MeshLab, sem GUI. Recálculo de normais por <code>compute_normal_for_point_clouds</code> (10 vizinhos) e reconstrução com <code>generate_surface_reconstruction_screened_poisson</code> (Depth 10).</p>
+            <div class="code-block" data-label="Python">
+              <code><span class="kw">import</span> pymeshlab
+
+ms = pymeshlab.MeshSet()
+ms.load_new_mesh(<span class="str">"filtered.ply"</span>)
+
+ms.compute_normal_for_point_clouds(k=<span class="num">10</span>)
+
+ms.generate_surface_reconstruction_screened_poisson(
+    depth=<span class="num">10</span>,
+    pointweight=<span class="num">4</span>,
+    iters=<span class="num">8</span>,
+    scale=<span class="num">1.1</span>
+)
+
+ms.save_current_mesh(<span class="str">"highpoly.ply"</span>)</code>
+            </div>
+            <div class="metrics-row">
+              <div class="metric-card metric-card--blue">
+                <div class="metric-card__label">Vértices gerados</div>
+                <div class="metric-card__value">22.4M</div>
+                <div class="metric-card__unit">vértices High-Poly</div>
+              </div>
+              <div class="metric-card metric-card--teal">
+                <div class="metric-card__label">Triângulos</div>
+                <div class="metric-card__value">44.8M</div>
+                <div class="metric-card__unit">faces</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">03</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">Instant Meshes — Retopologia Quad-Field</span>
+          <span class="pipeline-step__tag">98.6% de redução</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>O <strong>Instant Meshes</strong> é a etapa mais impactante do pipeline. Utiliza campos de direções suaves (<em>smooth direction fields</em>) baseados em quadriláteros para gerar malha retopologizada automaticamente.</p>
+            <div class="code-block" data-label="CLI">
+              <code><span class="cm"># Instant Meshes CLI</span>
+Instant\ Meshes highpoly.ply \
+  --output lowpoly.obj \
+  --vertices <span class="num">350000</span> \
+  --creases \
+  --deterministic</code>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>22.400.000 → 317.831 vértices</span><span>-98.6%</span></div>
+              <div class="progress-bar"><div class="progress-bar__fill" data-width="98.6%"></div></div>
+            </div>
+            <div class="callout callout--success">
+              <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <div class="callout__body"><strong>Resultado acumulado:</strong> De 48.886.290 pontos brutos para <em>317.831 vértices</em> — redução topológica total de <strong>99,35%</strong> em dois passos automatizados.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tech-badges">
+    <span class="tech-badge badge--blue">Docker</span>
+    <span class="tech-badge badge--green">Python 3.11</span>
+    <span class="tech-badge badge--teal">CloudCompare</span>
+    <span class="tech-badge badge--amber">PyMeshLab</span>
+    <span class="tech-badge badge--purple">Instant Meshes</span>
+  </div>
+</section>

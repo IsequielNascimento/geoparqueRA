@@ -1,0 +1,134 @@
+<section class="content-section" id="coloracao" data-section="coloracao">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <div>
+      <h2 class="section-title">Etapa 0: Obtenção e Coloração Virtual</h2>
+      <p class="section-subtitle">OpenTopography · QGIS · PDAL Fusion</p>
+    </div>
+  </div>
+
+  <!-- Imagem da seção — substitua o placeholder pelo arquivo real -->
+  <figure class="section-fig">
+    <!-- <img src="images/02-coloracao.jpg" alt="Interface QGIS mostrando nuvem de pontos colorida sobre imagem de satélite" /> -->
+    <div class="section-fig__placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+      </svg>
+      <span class="section-fig__placeholder-label">Coloração · QGIS + PDAL fusion</span>
+      <span class="section-fig__placeholder-hint">images/02-coloracao.jpg</span>
+    </div>
+    <figcaption>Interface do QGIS exibindo a nuvem de pontos LiDAR colorizada com imagem de satélite GeoTIFF</figcaption>
+  </figure>
+
+  <p class="prose">
+    Quando a captura in loco não é viável, nuvens de pontos LiDAR podem ser extraídas de repositórios públicos.
+    Porém, essas nuvens <strong>nascem sem informação de cor</strong>, aparecendo como geometria cinza uniforme —
+    inutilizável para WebAR. A solução é uma fusão matemática entre a nuvem e imagens de satélite georreferenciadas.
+  </p>
+
+  <div class="pipeline-steps">
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">A</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">OpenTopography — Extração Geométrica</span>
+          <span class="pipeline-step__tag">PDAL / EPSG:4326</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>Acesse <strong>opentopography.org</strong>, selecione o dataset LiDAR desejado (ex: SRTM 30m ou USGS 3DEP 1m) e delimite a bounding box da feição. A plataforma gera um arquivo <code>.laz</code> pronto para download com os pontos georeferenciados em WGS84.</p>
+            <div class="callout callout--warn">
+              <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div class="callout__body"><strong>Atenção:</strong> Nuvens do OpenTopography geralmente têm os atributos RGB zerados. Verifique no cabeçalho LAS se <code>point_format_id ≥ 2</code> antes de assumir que há cor.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">B</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">QGIS + WMS — Obtenção da Imagem de Satélite</span>
+          <span class="pipeline-step__tag">GeoTIFF / WMS</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>No QGIS, adicione uma camada WMS (ex: Bing Maps, Google Satellite ou ESRI World Imagery). Exporte o tile como GeoTIFF no mesmo Sistema de Referência de Coordenadas (SRC) da nuvem, garantindo alinhamento espacial perfeito.</p>
+            <div class="code-block" data-label="QGIS Export">
+              <code><span class="cm"># Menu: Raster → Converter → Traduzir (gdal_translate)</span>
+gdal_translate \
+  -projwin <span class="num">-38.5</span> <span class="num">-10.2</span> <span class="num">-38.4</span> <span class="num">-10.3</span> \
+  -of GTiff \
+  -co <span class="str">"COMPRESS=LZW"</span> \
+  satellite_wms_export.tif \
+  region_rgb.tif</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">C</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">PDAL Pipeline — Fusão RGB na Nuvem</span>
+          <span class="pipeline-step__tag">JSON Pipeline · Anaconda</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>O <strong>PDAL (Point Data Abstraction Library)</strong> permite construir pipelines de processamento em JSON. O filtro <code>filters.colorization</code> lê cada ponto XY, projeta na imagem georreferenciada e transfere os valores RGB para os atributos do ponto:</p>
+            <div class="code-block" data-label="pdal_colorize.json">
+              <code>{
+  <span class="str">"pipeline"</span>: [
+    {
+      <span class="str">"type"</span>: <span class="str">"readers.las"</span>,
+      <span class="str">"filename"</span>: <span class="str">"input_raw.laz"</span>
+    },
+    {
+      <span class="str">"type"</span>: <span class="str">"filters.colorization"</span>,
+      <span class="str">"raster"</span>: <span class="str">"region_rgb.tif"</span>,
+      <span class="str">"dimensions"</span>: <span class="str">"Red:1:1.0, Green:2:1.0, Blue:3:1.0"</span>
+    },
+    {
+      <span class="str">"type"</span>: <span class="str">"writers.las"</span>,
+      <span class="str">"filename"</span>: <span class="str">"output_colorized.laz"</span>,
+      <span class="str">"compression"</span>: <span class="str">"laszip"</span>
+    }
+  ]
+}</code>
+            </div>
+            <div class="code-block" data-label="Terminal (Anaconda)">
+              <code><span class="cm"># Instalar PDAL via conda-forge</span>
+conda install -c conda-forge pdal python-pdal
+
+<span class="cm"># Executar o pipeline</span>
+pdal pipeline pdal_colorize.json</code>
+            </div>
+            <div class="callout callout--success">
+              <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <div class="callout__body"><strong>Resultado:</strong> Cada ponto da nuvem recebe os valores RGB correspondentes à sua posição geográfica na imagem de satélite. A nuvem passa a ter cor realista sem qualquer captura adicional em campo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tech-badges">
+    <span class="tech-badge badge--teal">PDAL 2.x</span>
+    <span class="tech-badge badge--green">QGIS 3.x</span>
+    <span class="tech-badge badge--blue">Anaconda / conda-forge</span>
+    <span class="tech-badge badge--amber">GeoTIFF / WMS</span>
+    <span class="tech-badge badge--purple">filters.colorization</span>
+  </div>
+</section>

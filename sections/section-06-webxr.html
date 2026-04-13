@@ -1,0 +1,127 @@
+<section class="content-section" id="webxr" data-section="webxr">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <div>
+      <h2 class="section-title">Compressão WebXR e Distribuição</h2>
+      <p class="section-subtitle">Draco · KHR_draco_mesh_compression · Cloudflare R2</p>
+    </div>
+  </div>
+
+  <!-- Imagem da seção — substitua o placeholder pelo arquivo real -->
+  <figure class="section-fig">
+    <!-- <img src="images/06-webxr.jpg" alt="Modelo 3D do inselbergue visualizado em realidade aumentada no smartphone" /> -->
+    <div class="section-fig__placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="5" y="2" width="14" height="20" rx="2"/>
+        <circle cx="12" cy="17" r="1"/>
+        <path d="M8 6h8M8 10h5"/>
+      </svg>
+      <span class="section-fig__placeholder-label">WebXR · Modelo AR em smartphone</span>
+      <span class="section-fig__placeholder-hint">images/06-webxr.jpg</span>
+    </div>
+    <figcaption>Inselbergue renderizado em realidade aumentada no smartphone via WebXR — resultado final do pipeline</figcaption>
+  </figure>
+
+  <p class="prose">
+    Com 24.8 MB, o GLB ainda está acima do limiar de usabilidade para WebAR em redes móveis.
+    A compressão <strong>Draco</strong> — desenvolvida pelo Google para geometria 3D — é a etapa final
+    que torna o modelo viável em smartphones com conexão 4G.
+  </p>
+
+  <div class="compare-grid">
+    <div class="compare-panel compare-panel--before">
+      <div class="compare-panel__label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        GLB Sem Draco
+      </div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Tamanho</span><span class="compare-panel__item-val">24.8 MB</span></div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Vértices</span><span class="compare-panel__item-val">317.831</span></div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Tempo de carga 4G</span><span class="compare-panel__item-val cell--danger">~5.5 segundos</span></div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Compatibilidade</span><span class="compare-panel__item-val">Máxima</span></div>
+    </div>
+    <div class="compare-panel compare-panel--after">
+      <div class="compare-panel__label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        GLB + Draco
+      </div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Tamanho</span><span class="compare-panel__item-val cell--highlight">8.9 MB</span></div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Vértices</span><span class="compare-panel__item-val">317.831 (mesmo)</span></div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Tempo de carga 4G</span><span class="compare-panel__item-val cell--highlight">~2 segundos</span></div>
+      <div class="compare-panel__item"><span class="compare-panel__item-key">Compatibilidade</span><span class="compare-panel__item-val cell--warn">Requer extensão WebXR</span></div>
+    </div>
+  </div>
+
+  <div class="code-block" data-label="gltf-pipeline (Node.js)">
+    <code><span class="cm"># Instalar a ferramenta oficial Google/Khronos</span>
+npm install -g gltf-pipeline
+
+<span class="cm"># Aplicar compressão Draco (quantização padrão)</span>
+gltf-pipeline \
+  -i model_raw.glb \
+  -o model_draco.glb \
+  --draco.compressionLevel <span class="num">7</span> \
+  --draco.quantizePositionBits <span class="num">14</span> \
+  --draco.quantizeNormalBits <span class="num">10</span> \
+  --draco.quantizeTexcoordBits <span class="num">12</span></code>
+  </div>
+
+  <h3 style="margin: 2.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: var(--text-primary);">Redução Acumulada — Do Bruto ao WebAR</h3>
+
+  <div class="progress-item">
+    <div class="progress-label"><span>Nuvem bruta → Nuvem filtrada (CloudCompare)</span><span>-73.7%</span></div>
+    <div class="progress-bar"><div class="progress-bar__fill" data-width="73.7%"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="progress-label"><span>High-Poly → Low-Poly (Instant Meshes)</span><span>-98.6%</span></div>
+    <div class="progress-bar"><div class="progress-bar__fill" data-width="98.6%"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="progress-label"><span>GLB → GLB + Draco (compressão binária)</span><span>-63.97%</span></div>
+    <div class="progress-bar"><div class="progress-bar__fill" data-width="63.97%"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="progress-label"><span>Total — 48.8M pontos → 317K vértices → 8.9 MB</span><span>-99.35% vértices</span></div>
+    <div class="progress-bar"><div class="progress-bar__fill" data-width="99.35%"></div></div>
+  </div>
+
+  <h3 style="margin: 2.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: var(--text-primary);">Arquitetura de Distribuição</h3>
+
+  <div class="card-grid">
+    <div class="card fade-in-up">
+      <div class="card__icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+      </div>
+      <div class="card__title">Cloudflare R2 — CDN de Ativos</div>
+      <div class="card__body">Os arquivos <code>.glb</code> são servidos via Cloudflare R2 com headers de <code>Cache-Control: immutable</code>. Egress zero entre data centers Cloudflare — custo praticamente nulo para distribuição global.</div>
+    </div>
+    <div class="card fade-in-up">
+      <div class="card__icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <div class="card__title">Headless CMS — Metadados</div>
+      <div class="card__body">Os metadados textuais (nome, coordenadas, descrição geológica) provêm de uma API REST via Headless CMS. Desacoplamento total: atualizar o texto não requer re-deploy dos modelos 3D.</div>
+    </div>
+    <div class="card fade-in-up">
+      <div class="card__icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="card__title">WebXR Device API</div>
+      <div class="card__body">O front-end utiliza a WebXR Device API com <code>model-viewer</code> ou <code>A-Frame</code> para renderização AR. O Draco decoder JS (~150 KB) é carregado uma única vez e reutilizado em cache.</div>
+    </div>
+  </div>
+
+  <div class="callout callout--success" style="margin-top:2rem">
+    <svg class="callout__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    <div class="callout__body">
+      <strong>Resultado Final:</strong> Um inselbergue de 48 milhões de pontos LiDAR, processado em ~45 minutos pelo AutoMesh, entregue como modelo WebAR de <em>8.9 MB</em> via CDN com tempo de carga inferior a 2 segundos em redes 4G. Total de vértices eliminados: <strong>99,35%</strong>.
+    </div>
+  </div>
+
+  <div class="tech-badges">
+    <span class="tech-badge badge--blue">Draco Compression</span>
+    <span class="tech-badge badge--green">KHR_draco_mesh_compression</span>
+    <span class="tech-badge badge--teal">Cloudflare R2</span>
+    <span class="tech-badge badge--amber">WebXR Device API</span>
+    <span class="tech-badge badge--purple">model-viewer</span>
+  </div>
+</section>

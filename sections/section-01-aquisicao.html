@@ -1,0 +1,157 @@
+<section class="content-section" id="aquisicao" data-section="aquisicao">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <div>
+      <h2 class="section-title">Aquisição de Dados em Campo</h2>
+      <p class="section-subtitle">Drones, Sensores e Nuvens de Pontos</p>
+    </div>
+  </div>
+
+  <!-- Imagem da seção — substitua o placeholder pelo arquivo real -->
+  <figure class="section-fig">
+    <!-- <img src="images/01-aquisicao.jpg" alt="Drone realizando voo de captura LiDAR sobre inselbergue" /> -->
+    <div class="section-fig__placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+      <span class="section-fig__placeholder-label">Aquisição · Drone LiDAR em campo</span>
+      <span class="section-fig__placeholder-hint">images/01-aquisicao.jpg</span>
+    </div>
+    <figcaption>Vista aérea de drone realizando varredura LiDAR sobre formação rochosa (inselbergue)</figcaption>
+  </figure>
+
+  <p class="prose">
+    A geometria precisa de grandes feições geológicas como <strong>inselbergues</strong> exige sensores aéreos
+    capazes de capturar milhões de pontos tridimensionais em poucos minutos.
+    Dois paradigmas tecnológicos dominam essa etapa: <em>fotogrametria passiva</em> e <em>sensoriamento LiDAR ativo</em>.
+  </p>
+
+  <div class="tabs">
+    <div class="tab-list">
+      <button class="tab-btn active">Papel dos Drones (VANTs)</button>
+      <button class="tab-btn">LiDAR vs Fotogrametria</button>
+      <button class="tab-btn">Formato Bruto .LAZ</button>
+      <button class="tab-btn">Estratégias de Captura</button>
+    </div>
+
+    <div class="tab-panel active">
+      <div class="card-grid">
+        <div class="card fade-in-up">
+          <div class="card__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="card__title">Cobertura Orbital</div>
+          <div class="card__body">Trajetórias circulares ao redor do inselbergue garantem sobreposição lateral ≥ 80%, capturando a geometria tridimensional completa das faces rochosas.</div>
+        </div>
+        <div class="card fade-in-up">
+          <div class="card__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div class="card__title">Padrão em Grid</div>
+          <div class="card__body">Voos em faixas paralelas com sobreposição frontal ≥ 75% para garantir que o algoritmo SfM encontre pontos de controle suficientes entre imagens consecutivas.</div>
+        </div>
+        <div class="card fade-in-up">
+          <div class="card__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="card__title">Alta Altitude × Alta Resolução</div>
+          <div class="card__body">A altitude de voo determina o GSD (Ground Sampling Distance). Feições de até 5 cm são capturáveis com sensores de 20 MP a 100 m de altitude.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel">
+      <div class="compare-grid">
+        <div class="compare-panel compare-panel--before">
+          <div class="compare-panel__label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+            Fotogrametria (SfM)
+          </div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Tipo</span><span class="compare-panel__item-val">Passiva (luz ambiente)</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Sensor</span><span class="compare-panel__item-val">Câmera RGB</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Reconstrução</span><span class="compare-panel__item-val">Structure-from-Motion</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Vegetação</span><span class="compare-panel__item-val cell--danger">Não penetra dossel</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Cor nativa</span><span class="compare-panel__item-val cell--highlight">Sim (RGB automático)</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Custo</span><span class="compare-panel__item-val cell--highlight">Baixo (câmera padrão)</span></div>
+        </div>
+        <div class="compare-panel compare-panel--after">
+          <div class="compare-panel__label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+            LiDAR (ALSM)
+          </div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Tipo</span><span class="compare-panel__item-val">Ativo (laser pulsado)</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Sensor</span><span class="compare-panel__item-val">Emissor/receptor laser</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Reconstrução</span><span class="compare-panel__item-val">Tempo de voo (ToF)</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Vegetação</span><span class="compare-panel__item-val cell--highlight">Penetra dossel (multi-retorno)</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Cor nativa</span><span class="compare-panel__item-val cell--warn">Não — necessita fusão</span></div>
+          <div class="compare-panel__item"><span class="compare-panel__item-key">Custo</span><span class="compare-panel__item-val cell--danger">Alto (sensor dedicado)</span></div>
+        </div>
+      </div>
+      <div class="callout callout--info">
+        <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div class="callout__body">
+          <strong>Nota do projeto:</strong> Este pipeline foi desenvolvido utilizando nuvens LiDAR do repositório OpenTopography, onde as nuvens <em>não possuem cor nativa</em>. Por isso, a etapa de fusão com GeoTIFF via PDAL é obrigatória para preservar o realismo visual no WebAR.
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel">
+      <p class="prose">O formato <strong>LAS/LAZ</strong> é o padrão aberto da ASPRS para armazenamento de nuvens de pontos. Cada ponto carrega coordenadas XYZ de 64 bits, intensidade do retorno laser, número do retorno, classe (solo, vegetação, edificação) e — quando disponível — atributos RGB de 16 bits por canal.</p>
+      <div class="code-block" data-label="Estrutura LAZ">
+        <code><span class="kw">LAZ Point Record</span> (compressão lossless sobre LAS)
+├── X, Y, Z         <span class="cm">// float64 — coordenadas métricas UTM</span>
+├── Intensity       <span class="cm">// uint16  — força do retorno laser</span>
+├── Return Number   <span class="cm">// uint8   — multi-retorno (até 15)</span>
+├── Classification  <span class="cm">// uint8   — 0=unclass, 2=solo, 4=veg</span>
+├── RGB (16-bit)    <span class="cm">// uint16 × 3 — opcional, faixa 0–65535</span>
+└── GPS Time        <span class="cm">// float64 — timestamp de aquisição</span>
+
+<span class="cm">// Tamanho típico (inselbergue ~5km²): 48M pontos → 224 MB (LAZ)</span>
+<span class="cm">// Equivalente descomprimido (LAS): ~3.8 GB</span></code>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-card metric-card--blue">
+          <div class="metric-card__label">Pontos Brutos</div>
+          <div class="metric-card__value">48.8M</div>
+          <div class="metric-card__unit">pontos</div>
+        </div>
+        <div class="metric-card metric-card--green">
+          <div class="metric-card__label">Tamanho LAZ</div>
+          <div class="metric-card__value">224</div>
+          <div class="metric-card__unit">MB</div>
+        </div>
+        <div class="metric-card metric-card--teal">
+          <div class="metric-card__label">Equiv. LAS</div>
+          <div class="metric-card__value">~3.8</div>
+          <div class="metric-card__unit">GB descomprimido</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel">
+      <p class="prose">O sucesso da reconstrução 3D depende criticamente do planejamento do voo. Dois padrões são combinados para cobertura total:</p>
+      <div class="card-grid fade-in-up">
+        <div class="card">
+          <div class="card__title">🔄 Padrão Orbital (Nadir + Oblíquo)</div>
+          <div class="card__body">O drone descreve círculos concêntricos em múltiplas altitudes, com câmera inclinada 45°–70° para capturar as faces laterais do inselbergue, que o voo nadir padrão perderia.</div>
+        </div>
+        <div class="card">
+          <div class="card__title">⊞ Padrão em Grid (Varredura Nadir)</div>
+          <div class="card__body">Faixas paralelas com sobreposição frontal de 75–85% e lateral de 65–75%. Garante cobertura homogênea do topo e fornece geometria de referência para o alinhamento do SfM.</div>
+        </div>
+        <div class="card">
+          <div class="card__title">📍 GCPs (Ground Control Points)</div>
+          <div class="card__body">Alvos de coordenada GPS conhecida distribuídos em campo. Essenciais para georreferenciamento preciso e eliminação de erros de curvatura em voos longos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tech-badges">
+    <span class="tech-badge badge--blue">DJI Phantom / Matrice</span>
+    <span class="tech-badge badge--green">LiDAR ALSM</span>
+    <span class="tech-badge badge--teal">Formato LAS 1.4</span>
+    <span class="tech-badge badge--amber">SfM (Structure-from-Motion)</span>
+    <span class="tech-badge badge--purple">GPS/GNSS RTK</span>
+  </div>
+</section>

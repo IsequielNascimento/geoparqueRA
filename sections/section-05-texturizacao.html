@@ -1,0 +1,153 @@
+<section class="content-section" id="texturizacao" data-section="texturizacao">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <div>
+      <h2 class="section-title">Texturização e Exportação GLB</h2>
+      <p class="section-subtitle">Blender · UV Unwrap · Normal Baking · glTF 2.0</p>
+    </div>
+  </div>
+
+  <!-- Imagem da seção — substitua o placeholder pelo arquivo real -->
+  <figure class="section-fig">
+    <!-- <img src="images/05-texturizacao.jpg" alt="Interface do Blender com malha Low-Poly e UV map aberto" /> -->
+    <div class="section-fig__placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 9h18M9 21V9"/>
+      </svg>
+      <span class="section-fig__placeholder-label">Texturização · Blender UV Map + Baking</span>
+      <span class="section-fig__placeholder-hint">images/05-texturizacao.jpg</span>
+    </div>
+    <figcaption>Interface do Blender 3D exibindo o UV map da malha Low-Poly e o processo de baking High→Low</figcaption>
+  </figure>
+
+  <p class="prose">
+    A malha Low-Poly gerada pelo Instant Meshes tem geometria limpa, mas <strong>não carrega textura</strong>.
+    A etapa de <em>baking</em> resolve isso: projeta os atributos visuais da malha High-Poly (cor e micro-relevos)
+    sobre o UV map da Low-Poly, criando texturas que simulam a complexidade original com uma fração dos polígonos.
+  </p>
+
+  <div class="pipeline-steps">
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">A</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">Importação e Alinhamento no Blender</span>
+          <span class="pipeline-step__tag">Blender 3.x / 4.x</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>Importe a malha High-Poly (<code>.ply</code>) e Low-Poly (<code>.obj</code>) no mesmo projeto Blender. Use <strong>Object → Apply → All Transforms</strong> para normalizar escala e rotação. As duas malhas devem ocupar exatamente o mesmo espaço 3D para o baking funcionar corretamente.</p>
+            <div class="callout callout--warn">
+              <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div class="callout__body"><strong>Atenção ao eixo Z:</strong> Importações de PLY frequentemente invertem o eixo vertical. Verifique a orientação antes do bake aplicando rotação de -90° no eixo X se necessário.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">B</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">UV Unwrapping — Smart UV Project</span>
+          <span class="pipeline-step__tag">UV Map 4096×4096</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>Selecione a malha Low-Poly, entre no <strong>Edit Mode</strong> e execute <code>UV → Smart UV Project</code> com ângulo de 66° e margem de 0.001. Para terrenos, esse método distribui as ilhas UV de forma eficiente sem distorção excessiva.</p>
+            <p>No UV Editor, crie um <strong>Image Texture</strong> de 4096×4096 pixels (32-bit float para o normal map). Esta imagem será o target do baking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">C</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">Node Color Attribute — Recuperação de Cor</span>
+          <span class="pipeline-step__tag">Shader Editor · Cycles</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>Malhas provenientes de nuvens de pontos armazenam cor nos <strong>atributos de vértice</strong>, não em texturas. Para o Cycles conseguir "enxergar" essa cor durante o bake, conecte o node <code>Color Attribute</code> ao <code>Base Color</code> do Principled BSDF na malha High-Poly.</p>
+            <div class="code-block" data-label="Shader Node Graph">
+              <code>[Color Attribute] ──→ [Principled BSDF]
+                      Base Color ──→ [Material Output]
+
+<span class="cm">// Sem esse node, o Cycles ignora a cor dos vértices</span>
+<span class="cm">// e faz o bake do diffuse como cinza uniforme</span></code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">D</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">Baking — Normal Map + Diffuse</span>
+          <span class="pipeline-step__tag">Selected to Active</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>No painel <strong>Render Properties → Bake</strong>: ative <em>Selected to Active</em>, selecione a High-Poly primeiro, depois a Low-Poly (active). Configure o Extrusion para ~0.05m.</p>
+            <p><strong>1. Normal Map</strong> — bake tipo "Normal", 4096×4096, 32-bit float. Captura micro-relevos topográficos.</p>
+            <p><strong>2. Diffuse (Albedo)</strong> — bake tipo "Diffuse", desmarque Direct/Indirect. Captura a cor da superfície <em>sem influência de luz</em>.</p>
+            <div class="callout callout--info">
+              <svg class="callout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <div class="callout__body"><strong>Dica — Normais Invertidas:</strong> Após o bake, verifique se o Normal Map aparece predominantemente azul/roxo. Se estiver verde/amarelo, as normais da Low-Poly estão invertidas. Corrija com <code>Shift+N → Recalculate Outside</code> em Edit Mode.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="pipeline-step__num">E</div>
+      <div>
+        <div class="pipeline-step__header">
+          <span class="pipeline-step__title">Exportação glTF 2.0 (.GLB)</span>
+          <span class="pipeline-step__tag">Binary glTF</span>
+          <svg class="pipeline-step__toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="pipeline-step__body">
+          <div class="pipeline-step__content">
+            <p>File → Export → glTF 2.0 (.glb). Configure: Format = GLB (binário), ative <em>Include: Selected Objects</em>, ative <em>Mesh: Apply Modifiers</em>, ative <em>Material → Export Textures</em>.</p>
+            <p>O GLB embute geometria, UV, normal map e diffuse texture em um único arquivo binário — ideal para entrega via CDN.</p>
+            <div class="metrics-row">
+              <div class="metric-card metric-card--blue">
+                <div class="metric-card__label">Vértices</div>
+                <div class="metric-card__value">317K</div>
+                <div class="metric-card__unit">Low-Poly final</div>
+              </div>
+              <div class="metric-card metric-card--green">
+                <div class="metric-card__label">Tamanho GLB</div>
+                <div class="metric-card__value">24.8</div>
+                <div class="metric-card__unit">MB (pré-Draco)</div>
+                <div class="metric-card__delta metric-card__delta--up">↑ ainda pesado para WebAR</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tech-badges">
+    <span class="tech-badge badge--amber">Blender 3.6+</span>
+    <span class="tech-badge badge--blue">Cycles Renderer</span>
+    <span class="tech-badge badge--green">Smart UV Project</span>
+    <span class="tech-badge badge--teal">Normal Map 32-bit</span>
+    <span class="tech-badge badge--purple">glTF 2.0 / GLB</span>
+  </div>
+</section>
